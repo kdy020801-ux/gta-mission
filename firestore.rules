@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 방 코드(8자 이상)를 아는 사람만 그 방의 미션을 읽고 쓸 수 있어요.
+    match /rooms/{room}/missions/{id} {
+      allow read: if room.size() >= 8;
+      allow create: if room.size() >= 8
+        && request.resource.data.from is string
+        && request.resource.data.to is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 500;
+      allow update: if room.size() >= 8
+        && request.resource.data.from == resource.data.from
+        && request.resource.data.to == resource.data.to;
+      allow delete: if false;
+    }
+  }
+}
