@@ -37,13 +37,15 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:4px}
 .alarm.on{background:#0f2f2c;color:var(--teal);font-weight:400}
 .alarm svg{width:18px;height:18px;flex:none}
 .alarm.on svg{animation:none}.alarm:not(.on) svg{animation:ring .4s ease-in-out infinite alternate}
+.gem{display:flex;align-items:center;gap:6px;border:2px solid #4fb6e6;background:#0e2233;border-radius:999px;padding:3px 12px 3px 8px;font-family:Anton,Impact,sans-serif;font-size:20px;color:#d4f4ff}
+.gi{width:20px;height:20px;flex:none;vertical-align:-3px}
 .net{font-size:13px;text-align:center;padding:8px 14px;background:#3a1530;color:#ffc2d8}
 </style>
 <header class="hud">
   <button class="me" id="meBtn" type="button" aria-label="내 이름 바꾸기">나</button>
   <div class="stats">
     <div class="resp">우정 Lv <b id="lvl">1</b></div>
-    <div class="money" id="money">$0</div>
+    <div class="gem" id="gemPill"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path fill="#7fdcff" d="M6 3h12l4 6-10 12L2 9z"/><path fill="#d4f4ff" d="M6 3l3 6h6l3-6z"/><path fill="#3aa6d8" d="M2 9h20L12 21z"/></svg><span id="gems">0</span></div>
   </div>
 </header>
 <button class="alarm" id="alarm" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span id="alarmT">탭해서 미션 알림 켜기</span></button>
@@ -57,6 +59,7 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:4px}
 .hero h1{font-size:clamp(40px,11vw,76px);color:#fff;text-shadow:4px 4px 0 #2a0f3d;transform:skew(-6deg)}
 .hero .brand{font-family:Anton,Impact,sans-serif;font-size:20px;color:#ffe28a;text-shadow:2px 2px 0 #2a0f3d;transform:skew(-6deg);margin-bottom:6px}
 .hero .brand span{font-family:'Black Han Sans',sans-serif;font-size:16px;color:#fff;margin-left:8px}
+.hero .hg{display:inline-block;margin:10px 0 0;background:rgba(14,34,51,.8);color:#d4f4ff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;text-shadow:none}
 .hero p{max-width:30em;margin:10px 0 0;color:#fff;font-weight:700;text-shadow:0 1px 3px #2a0f3d}
 </style>
 <section class="hero">
@@ -69,6 +72,7 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:4px}
   <div class="hero-in">
     <div class="brand">GTA MISSION<span>친구 미션</span></div>
     <h1 class="en" id="heroT">STANDING BY</h1>
+    <p id="heroG" class="hg"></p>
     <p id="heroP">친구가 미션을 보내면 이 화면에서 전화가 울려요.</p>
   </div>
 </section>
@@ -114,6 +118,37 @@ textarea{min-height:96px;resize:vertical}
 .badge{display:inline-block;font-family:Anton,Impact,sans-serif;font-size:14px;padding:2px 8px;border-radius:3px;white-space:nowrap}
 .b-new{background:var(--pink);color:#fff}.b-active{background:var(--sun);color:#2a1200}.b-passed{background:var(--cash);color:#062e0a}.b-failed,.b-declined{background:#5a1830;color:#ffb3c9}
 .sec{font-size:13px;color:var(--dim);margin:18px 0 8px;font-weight:700}
+.road{position:relative;border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#2a0f3d 0%,#7a1f5c 60%,#c22d6f 100%);padding:14px 14px 12px;margin-bottom:14px;border:1px solid var(--line)}
+.road h3{font-family:Anton,Impact,sans-serif;font-size:24px;color:#ffe28a;transform:skew(-6deg);text-shadow:2px 2px 0 #000}
+.road .rs{font-size:14px;color:#fff}
+.road .rs b{color:var(--teal);font-size:18px}
+.track{position:relative;height:190px;margin:4px 6px 0}
+.track>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.node{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#3a2550;border:3px solid #6b5580;color:#c9b3cf}
+.node svg{width:22px;height:22px}
+.node.got{background:radial-gradient(circle at 40% 35%,#ffe9a8,#ff9a3c);border-color:#fff;color:#5a2400}
+.node.next{border-color:var(--teal);animation:pulse 1.4s infinite}
+.node.sel{outline:3px solid #fff;outline-offset:3px}
+@keyframes pulse{from{box-shadow:0 0 0 0 rgba(31,216,200,.7)}to{box-shadow:0 0 0 16px rgba(31,216,200,0)}}
+.node .n{position:absolute;top:58px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000}
+.node .ck{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:var(--cash);color:#062e0a;font-size:13px;font-weight:900;display:grid;place-items:center}
+.rinfo{background:rgba(0,0,0,.5);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:14px}
+.rinfo .rt{font-size:18px;font-weight:900;color:var(--sun);margin:2px 0}
+.rinfo button{margin-top:8px;width:100%;background:var(--cash);color:#062e0a;font-weight:900}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--pink);height:40px}
+.chk{display:flex!important;gap:10px;align-items:center;color:var(--ink)!important;font-weight:400!important;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.rgrid{display:grid;gap:8px;margin-top:6px}
+.rgrid label{margin:0;display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;color:var(--sun)}
+.gemset{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:8px;align-items:center}
+.gemset button{font-weight:700}
+.gemval{display:flex;justify-content:center;align-items:center;gap:8px;font-family:Anton,Impact,sans-serif;font-size:32px;color:#d4f4ff;background:#0e2233;border:2px solid #4fb6e6;border-radius:6px;min-height:52px}
+.gemval .gi{width:26px;height:26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{flex:1;min-width:60px;background:var(--deep);border:1px solid var(--line);color:#d4f4ff;font-weight:700;font-size:14px}
+.chips button.on{border-color:#4fb6e6;background:#0e2233}
+.rw .gi{width:18px;height:18px}
+.btnlink{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:4px;text-decoration:none;font-weight:700;margin-top:10px}
 .empty{color:var(--dim);text-align:center;padding:28px 8px;background:var(--card);border:1px dashed var(--line);border-radius:6px}
 </style>
 <main>
@@ -144,26 +179,60 @@ textarea{min-height:96px;resize:vertical}
           <div class="stars" id="stars"></div>
         </div>
       </div>
+      <label>보상 크리스탈 <span id="myGem" style="font-weight:400"></span></label>
+      <div class="gemset"><button type="button" class="ghost" id="gMinus">-100</button><div class="gemval"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path fill="#7fdcff" d="M6 3h12l4 6-10 12L2 9z"/><path fill="#d4f4ff" d="M6 3l3 6h6l3-6z"/><path fill="#3aa6d8" d="M2 9h20L12 21z"/></svg><span id="gAmt">300</span></div><button type="button" class="ghost" id="gPlus">+100</button></div>
+      <div class="chips" id="gChips"></div>
+      <p class="hint">미션을 보내면 크리스탈이 먼저 빠지고, 친구가 성공하면 친구에게 가요. 거절하거나 포기하면 나한테 돌아와요.</p>
       <button class="go" type="submit" id="sendBtn">미션 전송</button>
       <p class="hint">친구 폰에 ntfy 알림이 가고, 앱을 열면 전화가 울리면서 미션이 시작돼요.</p>
     </form>
   </section>
 
-  <div id="v-out" class="list" hidden></div>
+  <div id="v-out" hidden>
+    <section class="panel" id="rset">
+      <h2 class="ko">친구 보상 정하기</h2>
+      <p class="hint" style="margin-top:0">친구가 미션을 5번 성공할 때마다 보상이 하나씩 열려요. 열리면 나한테 알림이 오니까 약속한 보상을 챙겨 주세요.</p>
+      <label for="rFor">누구 보상?</label>
+      <input id="rFor" list="names" autocomplete="off" placeholder="친구 이름">
+      <p class="hint" id="rStat"></p>
+      <div class="rgrid">
+        <label>5회<input id="rI5" maxlength="40" placeholder="편의점 간식 쏘기"></label>
+        <label>10회<input id="rI10" maxlength="40" placeholder="커피 한 잔"></label>
+        <label>15회<input id="rI15" maxlength="40" placeholder="심부름 면제권 1장"></label>
+        <label>20회<input id="rI20" maxlength="40" placeholder="치킨 한 마리"></label>
+        <label>25회<input id="rI25" maxlength="40" placeholder="소원 하나 들어주기"></label>
+      </div>
+      <p class="hint">25회 다음부터는 같은 보상이 다시 처음부터 돌아요(30회는 5회 보상).</p>
+      <button class="go" id="rSave" type="button">보상 저장</button>
+    </section>
+    <div class="sec">보낸 미션</div>
+    <div id="outList" class="list"></div>
+  </div>
 
   <section id="v-set" class="panel" hidden>
     <h2 class="ko">설정</h2>
     <label for="myTopic">내 알림 채널 (ntfy 앱에서 구독)</label>
     <div class="copyrow"><input id="myTopic" readonly><button type="button" class="done" id="cpTopic">복사</button></div>
     <p class="hint">ntfy 앱에서 + 버튼을 누르고 이 이름을 붙여 넣은 뒤 구독하세요. 서버 주소는 기본값(ntfy.sh) 그대로 두면 돼요.</p>
-    <button type="button" class="done wide" id="testN">나한테 알림 테스트 보내기</button>
+    <a class="done btnlink" id="ntfyLink" href="#">ntfy 앱에서 바로 구독하기</a>
+    <button type="button" class="ghost wide" id="testN">나한테 알림 테스트 보내기</button>
+    <button type="button" class="ghost wide" id="notifAgain">알림 받기 안내 다시 보기</button>
+    <label for="sndT">미션 벨소리 (앱 안)</label>
+    <select id="sndT"></select>
+    <label for="sndV">볼륨 <span id="sndVv"></span></label>
+    <input id="sndV" type="range" min="0" max="100" step="5">
+    <label class="chk"><input type="checkbox" id="sndR"> 받기 누를 때까지 반복해서 울리기</label>
+    <button type="button" class="ghost wide" id="sndP">미리 듣기</button>
+    <p class="hint">앱을 닫아 뒀을 때 오는 알림 소리는 ntfy가 내요. 폰 설정 → 애플리케이션 → ntfy → 알림에서 소리와 진동을 바꿀 수 있어요.</p>
     <label for="invite">친구 초대 링크</label>
     <div class="copyrow"><input id="invite" readonly><button type="button" class="done" id="cpInv">복사</button></div>
-    <p class="hint">카톡으로 이 링크를 보내면 친구는 Firebase 설정 없이 바로 같은 방에 들어와요. 다른 사람에게는 보내지 마세요.</p>
+    <p class="hint">카톡으로 이 링크를 보내면 친구가 로그인한 뒤 바로 같은 방에 들어와요. 다른 사람에게는 보내지 마세요.</p>
     <label for="roomV">방 코드</label>
     <input id="roomV" readonly>
     <button type="button" class="ghost wide" id="rename">이름 바꾸기</button>
-    <button type="button" class="ghost wide" id="reset">이 폰 설정 초기화</button>
+    <label>계정</label>
+    <p class="hint" id="acct" style="margin-top:0"></p>
+    <button type="button" class="ghost wide" id="logout">로그아웃</button>
   </section>
 </main>
 
@@ -194,7 +263,7 @@ textarea{min-height:96px;resize:vertical}
 @keyframes slam{0%{opacity:0;transform:skew(-8deg) scale(1.6)}70%{opacity:1;transform:skew(-8deg) scale(.96)}100%{opacity:1;transform:skew(-8deg) scale(1)}}
 .res{position:relative;z-index:2;text-align:center;width:100%}
 .res .big{font-size:clamp(46px,15vw,110px);transform:skew(-8deg);text-shadow:5px 5px 0 #000;animation:slam .6s forwards}
-.res .big.p{color:var(--sun)}.res .big.f{color:#ff4d6d}
+.res .big.p{color:var(--sun)}.res .big.r{color:#ffe28a}.res .rwd{font-size:26px;font-weight:900;color:#fff;margin:6px 0}.res .big.f{color:#ff4d6d}
 .res .band{background:rgba(0,0,0,.55);padding:14px;margin-top:14px}
 .res .cash{font-family:Anton,Impact,sans-serif;font-size:40px;color:var(--cash)}
 .res .sub{color:var(--dim);margin-top:2px}
@@ -202,6 +271,28 @@ textarea{min-height:96px;resize:vertical}
 .who-box{position:relative;z-index:2;width:min(92vw,380px);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
 .who-box h2{font-size:30px;color:var(--pink);transform:skew(-6deg)}
 .who-box p{color:var(--dim);font-size:14px;margin:8px 0 0}
+.login{position:relative;z-index:2;width:min(92vw,400px);text-align:center}
+.login .lt{font-family:Anton,Impact,sans-serif;font-size:clamp(46px,14vw,72px);line-height:1;color:#fff;transform:skew(-8deg);text-shadow:4px 4px 0 var(--pink)}
+.login .lt span{color:var(--sun)}
+.login .tag2{font-size:20px;font-weight:900;margin:18px 0 26px}
+.login .tag2 b{color:var(--teal)}
+.login button,.login .bt{width:100%;margin-top:12px;font-weight:900;font-size:17px;border-radius:10px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px}
+.gbtn{background:#fff;color:#111;box-shadow:0 4px 0 #b9b9c6}
+.ebtn{background:var(--teal);color:#06222e;box-shadow:0 4px 0 #0f8f84}
+.login .small{font-size:13px;color:var(--dim);margin-top:18px}
+.login .lnk{background:none;color:var(--dim);text-decoration:underline;font-weight:400;font-size:15px;min-height:40px;box-shadow:none}
+.login form{text-align:start}
+.login .err{color:#ff8fb1;font-size:14px;min-height:1.4em;margin:8px 0 0}
+.nb{text-align:center}
+.nb .bell{width:76px;height:76px;margin:0 auto 14px;border-radius:22px;background:#140b22;display:grid;place-items:center;color:var(--teal)}
+.nb .bell svg{width:40px;height:40px;animation:ring .5s ease-in-out infinite alternate}
+.nb h2{transform:none;font-size:24px;color:#fff;line-height:1.3}
+.nb .go{border-radius:10px;font-family:inherit;font-weight:900;font-size:18px;background:var(--teal);color:#06222e;box-shadow:none}
+.nb .ghost{border-radius:10px;border-color:var(--teal)!important;color:var(--teal);font-weight:900;font-size:17px;min-height:52px}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;text-align:start}
+.steps li{background:#140b22;border-radius:8px;padding:12px}
+.steps b{color:var(--sun)}
+.steps .btnlink,.steps button{width:100%}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);z-index:30;background:#000;border-left:5px solid var(--cash);padding:12px 16px;width:min(92vw,420px);transition:transform .35s}
 .toast.show{transform:translate(-50%,0)}
 .toast b{font-family:Anton,Impact,sans-serif;color:var(--cash);font-size:18px;display:block}
@@ -213,44 +304,69 @@ textarea{min-height:96px;resize:vertical}
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
+/* ===== Firebase 설정 (gta-mission 프로젝트) ===== */
+const CFG={apiKey:"AIzaSyBUrJq_M2496NqNeXk55XX046YHmvFBaIk",authDomain:"gta-mission.firebaseapp.com",projectId:"gta-mission",storageBucket:"gta-mission.firebasestorage.app",messagingSenderId:"847060584221",appId:"1:847060584221:web:3f8466172571c5209243f4"};
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+const DAILY=1000,CAP=10000;
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const APP_URL=location.origin+location.pathname;
+const GEM='<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path fill="#7fdcff" d="M6 3h12l4 6-10 12L2 9z"/><path fill="#d4f4ff" d="M6 3l3 6h6l3-6z"/><path fill="#3aa6d8" d="M2 9h20L12 21z"/></svg>';
+const BELL='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
-let cfg=LS.get('gm-cfg',null),room=LS.get('gm-room',''),me=LS.get('gm-me','');
+let me='',room='',user=null,profile=null;
 let seen=new Set(LS.get('gm-seen',[]));
-let missions=[],api=null,diff=2,tab='in',busy=false,ready=false;
+let missions=[],members=[],rewards=[],diff=2,tab='in',busy=false,ready=false,gAmt=300;
+let F,U,auth,db,unsubs=[];
 
-/* 초대 링크로 들어온 경우: #join=... */
-const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+/* 초대 링크: #join=방코드 (예전 형식도 읽음) */
 if(location.hash.startsWith('#join=')){
-  try{const j=b64d(location.hash.slice(6));if(j&&j.c&&j.c.apiKey&&j.r){cfg=j.c;room=j.r;LS.set('gm-cfg',cfg);LS.set('gm-room',room)}}catch(e){}
+  let v=location.hash.slice(6);
+  if(v.length>30){try{const j=JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g,'+').replace(/_/g,'/')))));v=j.r||''}catch(e){v=''}}
+  v=String(v).toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(v.length>=8)LS.set('gm-inv',v);
   history.replaceState(null,'',location.pathname+location.search);
 }
 
-/* 알림 채널 이름 (ntfy 토픽) */
+/* 알림 채널 (ntfy) */
 const hash=s=>{let h=0x811c9dc5;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)};
 const topicOf=name=>`gtam-${room}-${hash(name)}`;
 function push(name,title,message,priority=5){
   if(!name||!room)return Promise.resolve(false);
   return fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:topicOf(name),title,message,priority,tags:['rotating_light'],click:APP_URL})}).then(r=>r.ok,()=>false);
 }
-function parseCfg(t){
-  try{const j=JSON.parse(t);if(j.apiKey&&j.projectId)return j}catch(e){}
-  const o={};for(const m of String(t).matchAll(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g))o[m[1]]=m[2];
-  if(!o.apiKey||!o.projectId)return null;
-  const k=['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];return Object.fromEntries(k.filter(x=>o[x]).map(x=>[x,o[x]]));
-}
 const newRoom=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+
+/* 크리스탈 장부: 매일 0시에 +1,000 (최대 10,000까지 충전), 보낼 때 빠지고, 성공하면 받는 사람에게, 거절/포기면 환불 */
+const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+function gemsOf(name){
+  const mem=members.find(m=>m.name===name);if(!mem)return 0;
+  const ev=[];
+  for(let d=new Date(dayStart(mem.joinedAt||Date.now()));d.getTime()<=Date.now();d.setDate(d.getDate()+1))ev.push([d.getTime(),0,'g']);
+  for(const m of missions){
+    const a=+m.crystal||0;if(!a)continue;
+    if(m.from===name){ev.push([m.at,-a]);if(m.status==='declined'||m.status==='failed')ev.push([m.endAt||m.at,a])}
+    if(m.to===name&&m.status==='passed')ev.push([m.endAt||m.at,a]);
+  }
+  ev.sort((x,y)=>x[0]-y[0]||(x[2]?-1:1));
+  let b=0;for(const e of ev){if(e[2])b=b>=CAP?b:Math.min(CAP,b+DAILY);else b+=e[1]}
+  return b;
+}
 
 /* 난이도 별 */
 const sEl=$('#stars');
 const drawStars=()=>{sEl.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" aria-label="난이도 ${i}" class="${i<=diff?'on':''}" data-i="${i}">★</button>`).join('')};
 sEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){diff=+b.dataset.i;drawStars()}});
 drawStars();
+
+/* 크리스탈 금액 고르기 */
+const CH=[100,300,500,1000,2000];
+const drawGem=()=>{$('#gAmt').textContent=gAmt.toLocaleString();$('#gChips').innerHTML=CH.map(v=>`<button type="button" data-g="${v}" class="${v===gAmt?'on':''}">${v.toLocaleString()}</button>`).join('');$('#myGem').textContent=me?`· 내 크리스탈 ${gemsOf(me).toLocaleString()}`:''};
+$('#gChips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gAmt=+b.dataset.g;drawGem()}});
+$('#gMinus').onclick=()=>{gAmt=Math.max(0,gAmt-100);drawGem()};
+$('#gPlus').onclick=()=>{gAmt=Math.min(CAP,gAmt+100);drawGem()};
 
 /* 미션 만들기 */
 const jong=w=>{const c=w.trim().slice(-1).charCodeAt(0);if(c<0xAC00||c>0xD7A3)return false;return (c-0xAC00)%28>0};
@@ -270,27 +386,36 @@ const THEMES=[
 const GENERIC=[['ONE LAST JOB','마지막 한 탕'],['NO QUESTIONS ASKED','묻지 말고'],['FAVOR FOR A FRIEND','친구의 부탁'],['LOOSE ENDS','남은 일'],['THE ERRAND','심부름']];
 const clean=t=>t.replace(/\s+/g,' ').trim().replace(/[?!.~ㅋㅎㅠㅜ]+$/g,'').trim()
  .replace(/\s*(좀\s*)?(해\s*줄\s*래|해\s*줘|해\s*주실래요|하실|할래|하자|해\s*주라|부탁해|부탁)$/,'').trim().replace(/\s*좀$/,'').trim();
-function build(from,to,text,due,stars){
+function build(from,to,text,due,stars,crystal){
   const raw=text.trim(),goal=clean(raw)||raw;
   const th=THEMES.find(x=>x[0].test(raw));
   const g=th?[th[1],th[2],th[3].slice()]:[...GENERIC[Math.floor(Math.random()*GENERIC.length)],[]];
   const obj=[...new Set([`${from}에게 수락 의사를 전하라`,...g[2],`${eul(goal)} 완수하라`,`${from}에게 보고하라`])].slice(0,5);
-  const reward=Math.round((150+stars*stars*180+Math.random()*300)/50)*50;
-  return{from,to,text:raw,title:g[0],ko:g[1],due,stars,reward,obj:obj.map(t=>({t,d:false})),status:'new',at:Date.now()};
+  return{from,to,fromUid:user.uid,text:raw,title:g[0],ko:g[1],due,stars,crystal,obj:obj.map(t=>({t,d:false})),status:'new',at:Date.now()};
 }
+const gemTxt=m=>m.crystal!=null?`${GEM}${(+m.crystal).toLocaleString()}`:'';
 
 /* 소리, 진동, 화면 켜짐 */
 let ac;
-function tone(seq,vol=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;seq.forEach(([f,s,d,type])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(vol,t0+s+.02);g.gain.exponentialRampToValueAtTime(.001,t0+s+d);o.connect(g).connect(ac.destination);o.start(t0+s);o.stop(t0+s+d+.05)})}catch(e){}}
-const sndRing=()=>tone([[988,0,.11,'square'],[1319,.13,.11,'square'],[988,.26,.11,'square'],[1319,.39,.11,'square'],[988,.8,.11,'square'],[1319,.93,.11,'square'],[988,1.06,.11,'square'],[1319,1.19,.11,'square']],.28);
+const SOUNDS={
+ chime:['부드러운 차임',[[659,0,.7,'sine'],[523,.35,.9,'sine'],[784,.75,1.3,'sine']],.3,3500],
+ marimba:['마림바',[[523,0,.3,'triangle'],[659,.15,.3,'triangle'],[784,.3,.3,'triangle'],[1047,.45,.5,'triangle']],.28,3000],
+ retro:['레트로 삐삐',[[1760,0,.07,'square'],[1760,.14,.07,'square'],[1760,.28,.07,'square']],.12,2500],
+ classic:['클래식 전화벨 (시끄러움)',[[988,0,.11,'square'],[1319,.13,.11,'square'],[988,.26,.11,'square'],[1319,.39,.11,'square'],[988,.8,.11,'square'],[1319,.93,.11,'square'],[988,1.06,.11,'square'],[1319,1.19,.11,'square']],.28,2000],
+ vibrate:['진동만',[],0,2500],
+ off:['무음 (소리, 진동 없음)',[],0,0]};
+let snd=Object.assign({t:'chime',v:50,rep:true},LS.get('gm-snd',{}));if(!SOUNDS[snd.t])snd.t='chime';
+function tone(seq,vol=.12){const mv=snd.t==='off'?0:snd.v/50;if(!mv)return;vol*=mv;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;seq.forEach(([f,s,d,type])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(vol,t0+s+.02);g.gain.exponentialRampToValueAtTime(.001,t0+s+d);o.connect(g).connect(ac.destination);o.start(t0+s);o.stop(t0+s+d+.05)})}catch(e){}}
+const sndRing=()=>{const S=SOUNDS[snd.t];if(S[1].length)tone(S[1],S[2])};
 const sndChime=()=>tone([[784,0,.2,'triangle'],[1047,.15,.5,'triangle']],.22);
 const sndIntro=()=>tone([[110,0,.9],[165,0,.9],[220,.5,.6,'triangle']]);
 const sndPass=()=>tone([[392,0,.25],[523,.18,.25],[659,.36,.25],[784,.54,.9],[523,.54,.9,'triangle'],[196,.54,1.1,'triangle']]);
 const sndFail=()=>tone([[300,0,.4],[220,.3,.5],[150,.7,1]]);
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const sndFan=()=>tone([[523,0,.2,'triangle'],[659,.15,.2,'triangle'],[784,.3,.2,'triangle'],[1047,.45,.8,'triangle'],[784,.9,.3,'triangle'],[1047,1.1,1.2,'triangle']],.2);
+const buzz=p=>{if(snd.t==='off'&&p)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let ringT=null,wake=null,armed=false;
 const stopRing=()=>{if(ringT){clearInterval(ringT);ringT=null;buzz(0)}};
-const startRing=()=>{stopRing();const one=()=>{sndRing();buzz([400,150,400,150,400])};one();ringT=setInterval(one,2000)};
+const startRing=()=>{stopRing();const S=SOUNDS[snd.t];const one=()=>{sndRing();buzz([400,150,400])};one();if(snd.rep&&S[3])ringT=setInterval(one,S[3])};
 async function lockScreen(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){wake=null}}
 function updAlarm(){const on=!!(ac&&ac.state==='running');armed=on;$('#alarm').classList.toggle('on',on);$('#alarmT').textContent=on?'앱 안 벨소리 켜짐 · 탭해서 테스트':'탭해서 앱 안 벨소리 켜기'}
 function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().then(updAlarm,updAlarm)}catch(e){}lockScreen();updAlarm()}
@@ -299,39 +424,119 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(armed)
 
 /* 오버레이 */
 const ov=$('#ov'),ovc=$('#ovc');
+let lockOv=false;
 const open=(h,cine)=>{ovc.innerHTML=h;ov.classList.add('show');ov.classList.toggle('cine',!!cine);busy=true;const f=ovc.querySelector('input,textarea,button');if(f)f.focus()};
-const close=()=>{stopRing();ov.classList.remove('show','cine');ovc.innerHTML='';busy=false;setTimeout(check,300)};
+const close=()=>{stopRing();lockOv=false;ov.classList.remove('show','cine');ovc.innerHTML='';busy=false;setTimeout(check,300)};
 let tt;
 const toast=h=>{const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),4200)};
 
-function setup(){
-  const needCfg=!cfg;
-  open(`<form class="who-box" id="setF"><h2 class="en">WELCOME TO GTA MISSION</h2>
-  <p>${needCfg?'처음 한 번만 설정하면 돼요. 친구는 나중에 초대 링크로 들어오면 이 단계가 없어요.':'초대받은 방에 들어왔어요. 내 이름만 정하면 끝.'}</p>
-  <label for="sName">내 이름</label><input id="sName" value="${esc(me)}" autocomplete="off" maxlength="20" placeholder="예: 하마">
-  ${needCfg?`<label for="sCfg">Firebase 설정 붙여넣기</label><textarea id="sCfg" placeholder="const firebaseConfig = { apiKey: ... }"></textarea>
-  <label for="sRoom">방 코드 (자동 생성)</label><input id="sRoom" value="${esc(room||newRoom())}" autocomplete="off">`:''}
-  <p id="sErr" style="color:#ff8fb1"></p>
-  <button class="go" type="submit">시작</button></form>`);
-  $('#setF').addEventListener('submit',e=>{
-    e.preventDefault();
-    const n=$('#sName').value.trim();if(!n){$('#sErr').textContent='이름을 적어 주세요.';return}
-    if(needCfg){
-      const c=parseCfg($('#sCfg').value);if(!c){$('#sErr').textContent='Firebase 설정을 못 읽었어요. firebaseConfig 부분을 통째로 붙여 넣어 주세요.';return}
-      const r=$('#sRoom').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(r.length<8){$('#sErr').textContent='방 코드는 영어/숫자 8자 이상이어야 해요.';return}
-      cfg=c;room=r;LS.set('gm-cfg',cfg);LS.set('gm-room',room);
+/* ===== 로그인 ===== */
+const AUTH_ERR={'auth/invalid-credential':'이메일이나 비밀번호가 맞지 않아요.','auth/wrong-password':'비밀번호가 맞지 않아요.','auth/user-not-found':'가입된 이메일이 아니에요. 가입하기를 눌러 주세요.','auth/email-already-in-use':'이미 가입된 이메일이에요. 로그인해 주세요.','auth/weak-password':'비밀번호는 6자 이상이어야 해요.','auth/invalid-email':'이메일 주소 형식을 확인해 주세요.','auth/operation-not-allowed':'Firebase에서 이 로그인 방법이 아직 꺼져 있어요. 설명서의 로그인 설정을 해 주세요.','auth/unauthorized-domain':'Firebase 승인된 도메인에 이 사이트 주소를 추가해야 해요. 설명서를 확인해 주세요.','auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'};
+const authMsg=e=>AUTH_ERR[e&&e.code]||('로그인에 실패했어요. ('+((e&&e.code)||'알 수 없음')+')');
+const GLOGO='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+function loginScreen(msg){
+  lockOv=true;
+  open(`<div class="login"><div class="lt">GTA<br><span>MISSION</span></div>
+  <div class="tag2">친구 부탁을 <b>미션</b>으로.<br>해내면 크리스탈을 받아요.</div>
+  <button type="button" class="gbtn" id="gIn">${GLOGO}Google로 계속하기</button>
+  <button type="button" class="ebtn" id="eIn"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm14 2.9-7 4.5-7-4.5V17h14z"/></svg>이메일로 계속하기</button>
+  <p class="err" id="lErr">${esc(msg||'')}</p>
+  <p class="small">로그인하면 폰을 바꿔도 내 미션 기록과 크리스탈이 그대로 남아요.</p></div>`);
+  $('#gIn').onclick=async()=>{
+    $('#lErr').textContent='';
+    try{await U.signInWithPopup(auth,new U.GoogleAuthProvider())}
+    catch(e){
+      if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){try{await U.signInWithRedirect(auth,new U.GoogleAuthProvider())}catch(e2){$('#lErr').textContent=authMsg(e2)}}
+      else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')$('#lErr').textContent=authMsg(e);
     }
-    me=n;LS.set('gm-me',me);unlock();close();render();
-    connect();
-    if(needCfg)go('set');
+  };
+  $('#eIn').onclick=()=>emailScreen('login');
+}
+function emailScreen(mode){
+  lockOv=true;
+  const join=mode==='join';
+  open(`<div class="login"><div class="lt" style="font-size:44px">${join?'JOIN':'LOGIN'}</div>
+  <form id="eF"><label for="eM">이메일</label><input id="eM" type="email" autocomplete="email" required>
+  <label for="eP">비밀번호 ${join?'(6자 이상)':''}</label><input id="eP" type="password" autocomplete="${join?'new-password':'current-password'}" required minlength="6">
+  <p class="err" id="eErr"></p>
+  <button class="ebtn" type="submit">${join?'가입하기':'로그인'}</button></form>
+  <button type="button" class="lnk" id="eSw">${join?'이미 계정이 있어요 · 로그인':'처음이에요 · 가입하기'}</button>
+  ${join?'':'<button type="button" class="lnk" id="eRs">비밀번호를 잊었어요</button>'}
+  <button type="button" class="lnk" id="eBk">← 다른 방법으로 로그인</button></div>`);
+  $('#eSw').onclick=()=>emailScreen(join?'login':'join');
+  $('#eBk').onclick=()=>loginScreen();
+  if(!join)$('#eRs').onclick=async()=>{const m=$('#eM').value.trim();if(!m){$('#eErr').textContent='이메일을 먼저 적어 주세요.';return}
+    try{await U.sendPasswordResetEmail(auth,m);$('#eErr').textContent='비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.'}catch(e){$('#eErr').textContent=authMsg(e)}};
+  $('#eF').addEventListener('submit',async e=>{
+    e.preventDefault();const m=$('#eM').value.trim(),p=$('#eP').value;$('#eErr').textContent='';
+    try{join?await U.createUserWithEmailAndPassword(auth,m,p):await U.signInWithEmailAndPassword(auth,m,p)}catch(er){$('#eErr').textContent=authMsg(er)}
   });
 }
+
+/* ===== 프로필 (이름, 방) ===== */
+function profileScreen(){
+  lockOv=true;
+  const inv=LS.get('gm-inv',''),oldName=LS.get('gm-me',''),oldRoom=LS.get('gm-room','');
+  const r=inv||(profile&&profile.room)||oldRoom||newRoom();
+  const n=(profile&&profile.name)||oldName||(user.displayName||'').split(' ')[0]||'';
+  open(`<form class="who-box" id="pF"><h2 class="en">WELCOME</h2>
+  <p>${inv?'친구가 초대한 방에 들어가요. 이름만 정하면 끝.':'미션에서 쓸 이름을 정해요. 친구한테 보이는 이름이에요.'}</p>
+  <label for="pN">내 이름</label><input id="pN" value="${esc(n)}" maxlength="20" autocomplete="off" placeholder="예: 하마">
+  <label for="pR">방 코드</label><input id="pR" value="${esc(r)}" autocomplete="off" ${inv?'readonly':''}>
+  <p class="hint" style="margin-top:6px">${inv?'초대 링크로 자동으로 채워졌어요.':'새 방이에요. 들어가서 설정 탭의 초대 링크를 친구에게 보내면 돼요. 친구 방에 들어가려면 친구에게 초대 링크를 받으세요.'}</p>
+  <p class="err" id="pErr" style="color:#ff8fb1"></p>
+  <button class="go" type="submit">시작</button></form>`);
+  $('#pF').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=$('#pN').value.trim(),rm=$('#pR').value.toLowerCase().replace(/[^a-z0-9]/g,'');
+    if(!name){$('#pErr').textContent='이름을 적어 주세요.';return}
+    if(rm.length<8){$('#pErr').textContent='방 코드는 영어/숫자 8자 이상이어야 해요.';return}
+    try{
+      const ms=await F.getDocs(F.collection(db,'rooms',rm,'members'));
+      if(ms.docs.some(d=>d.id!==user.uid&&d.data().name===name)){$('#pErr').textContent='이 방에서 이미 쓰는 이름이에요. 다른 이름을 정해 주세요.';return}
+      await F.setDoc(F.doc(db,'users',user.uid),{name,room:rm,email:user.email||''},{merge:true});
+      profile={...(profile||{}),name,room:rm};LS.del('gm-inv');LS.set('gm-me',name);LS.set('gm-room',rm);
+      lockOv=false;close();startRoom();
+    }catch(er){$('#pErr').textContent='저장하지 못했어요. Firestore 규칙을 설명서대로 업데이트했는지 확인해 주세요.'}
+  });
+}
+
+/* ===== 알림 받기 안내 ===== */
+function notifScreen(){
+  open(`<div class="who-box nb"><div class="bell">${BELL}</div><h2 class="ko">미션이 오면<br>알림을 받아보세요</h2>
+  <p>앱을 닫아 둬도 새 미션, 수락, 완료, 보상 소식이 폰 알림으로 와요. 알림은 무료 앱 ntfy가 대신 전해 줘요.</p>
+  <button class="go" type="button" id="nY">허용</button><button class="ghost wide" type="button" id="nN">허용 안 함</button></div>`);
+  $('#nY').onclick=notifSteps;
+  $('#nN').onclick=()=>{LS.set('gm-notif','no');close();toast('<b>알림 꺼짐</b>설정 탭에서 언제든 켤 수 있어요.')};
+}
+function notifSteps(){
+  const tp=topicOf(me);
+  open(`<div class="who-box nb"><h2 class="ko">알림 켜기 3단계</h2>
+  <ol class="steps">
+   <li><b>1.</b> ntfy 앱 설치 (처음 한 번만)<a class="ghost btnlink" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">플레이스토어에서 ntfy 받기</a></li>
+   <li><b>2.</b> 내 알림 채널 구독. ntfy가 알림 권한을 물으면 허용을 눌러요.<a class="done btnlink" href="ntfy://ntfy.sh/${esc(tp)}">ntfy에서 바로 구독하기</a>
+     <button type="button" class="ghost wide" id="nCp">안 열리면: 채널 이름 복사 후 ntfy에서 + 눌러 붙여넣기</button></li>
+   <li><b>3.</b> 잘 오는지 테스트<button type="button" class="ghost wide" id="nT">나한테 테스트 알림 보내기</button></li>
+  </ol>
+  <p class="hint">삼성폰은 설정 → 애플리케이션 → ntfy → 배터리를 '제한 없음'으로 바꿔야 알림이 늦지 않아요.</p>
+  <button class="go" type="button" id="nOk">완료</button></div>`);
+  $('#nCp').onclick=()=>copyText(tp,'ntfy 앱에서 + 를 눌러 붙여 넣으세요.');
+  $('#nT').onclick=testPush;
+  $('#nOk').onclick=()=>{LS.set('gm-notif','yes');close()};
+}
+const copyText=(v,label)=>{const ok=()=>toast(`<b>복사 완료</b>${label}`);const fb=()=>{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();ok()};
+  try{navigator.clipboard.writeText(v).then(ok,fb)}catch(e){fb()}};
+const testPush=async()=>{const ok=await push(me,'TEST · GTA 미션','알림이 잘 와요. 미션 대기 완료.',5);toast(ok?'<b>보냈어요</b>몇 초 안에 ntfy 알림이 와야 해요.':'<b>전송 실패</b>인터넷 연결을 확인해 주세요.')};
+
+/* ===== 미션 화면들 ===== */
 function renameDlg(){
-  open(`<form class="who-box" id="rnF"><h2 class="ko">이름 바꾸기</h2><p>이름을 바꾸면 알림 채널도 바뀌어서 ntfy에서 다시 구독해야 해요.</p>
-  <label for="rnI">내 이름</label><input id="rnI" value="${esc(me)}" maxlength="20"><button class="go" type="submit">저장</button>
+  open(`<form class="who-box" id="rnF"><h2 class="ko">이름 바꾸기</h2><p>이름을 바꾸면 예전 이름으로 주고받은 미션과 크리스탈이 따라오지 않고, 알림 채널도 바뀌어서 ntfy에서 다시 구독해야 해요.</p>
+  <label for="rnI">내 이름</label><input id="rnI" value="${esc(me)}" maxlength="20"><p class="err" id="rnE" style="color:#ff8fb1"></p><button class="go" type="submit">저장</button>
   <button class="ghost wide" type="button" id="rnX">취소</button></form>`);
   $('#rnX').onclick=close;
-  $('#rnF').addEventListener('submit',e=>{e.preventDefault();const v=$('#rnI').value.trim();if(!v)return;me=v;LS.set('gm-me',me);close();render()});
+  $('#rnF').addEventListener('submit',async e=>{e.preventDefault();const v=$('#rnI').value.trim();if(!v||v===me){close();return}
+    if(members.some(m=>m.id!==user.uid&&m.name===v)){$('#rnE').textContent='이 방에서 이미 쓰는 이름이에요.';return}
+    try{await F.setDoc(F.doc(db,'users',user.uid),{name:v},{merge:true});await F.setDoc(F.doc(db,'rooms',room,'members',user.uid),{name:v},{merge:true});me=v;profile.name=v;LS.set('gm-me',v);close();render()}catch(er){$('#rnE').textContent='저장하지 못했어요.'}});
 }
 function ringScreen(m){
   open(`<div class="phone"><svg viewBox="0 0 24 24" fill="#6be36b" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
@@ -346,30 +551,33 @@ function introScreen(m){
   open(`<div class="intro"><div class="tag">의뢰인 · ${esc(m.from)}${m.due?' · '+esc(m.due):''} · ${'★'.repeat(m.stars||1)}</div>
   <h2 class="en">${esc(m.title)}</h2><div class="kt ko">${esc(m.ko)}</div>
   <div class="quote">“${esc(m.text)}”</div><ul>${lis}</ul>
-  <div class="rew">보상 $${(+m.reward||0).toLocaleString()} · 우정 +${(m.stars||1)*10}</div>
+  <div class="rew">보상 ${m.crystal!=null?gemTxt(m):'없음'} · 우정 +${(m.stars||1)*10}</div>
   <div class="btns"><button type="button" class="ghost" id="no">거절</button><button type="button" class="acc" id="yes">수락</button></div></div>`,true);
   $('#yes').onclick=()=>{setStatus(m,'active');close();go('in')};
   $('#no').onclick=()=>{setStatus(m,'declined');close()};
 }
-function resultScreen(m,pass){
+function resultScreen(m,pass,next){
   pass?sndPass():sndFail();buzz(pass?[80,60,80,60,300]:[400]);
   open(`<div class="res"><div class="big en ${pass?'p':'f'}">${pass?'MISSION PASSED':'MISSION FAILED'}</div>
-  <div class="band">${pass?`<div class="cash" id="cnt">$0</div><div class="sub">우정 +${(m.stars||1)*10} · ${esc(m.title)}</div>`:`<div class="sub">${esc(m.from)}의 신뢰도가 조금 떨어졌다…</div>`}</div>
+  <div class="band">${pass?`<div class="cash" style="color:#d4f4ff">${GEM}+<span id="cnt">0</span></div><div class="sub">우정 +${(m.stars||1)*10} · ${esc(m.title)}</div>`:`<div class="sub">${esc(m.from)}의 신뢰도가 조금 떨어졌다… 크리스탈은 ${esc(m.from)}에게 돌아갔어요.</div>`}</div>
   <button type="button" id="ok">계속</button></div>`,true);
-  if(pass){const el=$('#cnt'),end=+m.reward||0,t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/900);if(el)el.textContent='$'+Math.round(end*p).toLocaleString();if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
-  $('#ok').onclick=close;
+  if(pass){const el=$('#cnt'),end=+m.crystal||0,t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/900);if(el)el.textContent=Math.round(end*p).toLocaleString();if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  $('#ok').onclick=()=>{if(next)next();else close()};
 }
 
-/* 데이터 */
+/* 데이터 쓰기 */
+const mdoc=id=>F.doc(db,'rooms',room,'missions',id);
 function patch(id,p){
   const m=missions.find(x=>x.id===id);if(m)Object.assign(m,p);render();
-  if(api)api.upd(id,p).catch(()=>toast('<b>저장 실패</b>인터넷 연결을 확인해 주세요.'));
+  F.updateDoc(mdoc(id),p).catch(()=>toast('<b>저장 실패</b>인터넷 연결을 확인해 주세요.'));
 }
 const MSG={active:['미션 수락','수락했어요',3],declined:['미션 거절','거절했어요',3],passed:['MISSION PASSED','완료했어요!',4],failed:['MISSION FAILED','포기했어요',3]};
 function setStatus(m,status){
   const p={status};if(status==='active')p.acceptedAt=Date.now();else p.endAt=Date.now();
   patch(m.id,p);
-  const [t,msg,pr]=MSG[status];push(m.from,`${t} · ${m.title}`,`${m.to}님이 "${m.text}" 미션을 ${msg}`,pr);
+  const a=+m.crystal||0,[t,msg,pr]=MSG[status];
+  const tail=a?(status==='passed'?` 크리스탈 ${a.toLocaleString()}개가 넘어갔어요.`:(status==='active'?'':` 크리스탈 ${a.toLocaleString()}개가 돌아왔어요.`)):'';
+  push(m.from,`${t} · ${m.title}`,`${m.to}님이 "${m.text}" 미션을 ${msg}${tail}`,pr);
 }
 function check(){
   if(busy||!me||!ready)return;
@@ -378,17 +586,69 @@ function check(){
   const done=missions.filter(m=>m.from===me&&MSG[m.status]&&!seen.has(m.id+m.status));
   if(done.length){
     const m=done[0];done.forEach(x=>seen.add(x.id+x.status));LS.set('gm-seen',[...seen].slice(-400));
-    toast(`<b>${esc(m.title)}</b>${esc(m.to)}님이 ${MSG[m.status][1]}`);sndChime();buzz([120,80,120]);
+    toast(`<b>${esc(m.title)}</b>${esc(m.to)}님이 ${MSG[m.status][1]}`);sndChime();buzz([120,80,120]);return;
   }
+  const today=new Date().toDateString();
+  if(LS.get('gm-day','')!==today){LS.set('gm-day',today);const g=gemsOf(me);toast(`<b>오늘의 크리스탈 충전</b>매일 +${DAILY.toLocaleString()} · 지금 ${g.toLocaleString()}개 (최대 ${CAP.toLocaleString()})`)}
 }
 
-/* 화면 */
+/* 보상 길 */
+let selN=0,rFilled='';
+const rid=name=>'r-'+hash(name);
+const passedOf=name=>missions.filter(m=>m.to===name&&m.status==='passed').length;
+const rewardDoc=name=>rewards.find(r=>r.for===name)||null;
+const slot=n=>String(((n/5-1)%5+1)*5);
+const rewardText=(name,n)=>{const r=rewardDoc(name);return (r&&r.items&&r.items[slot(n)])||''};
+const LOCK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9zm-8 0V7a3 3 0 0 1 6 0v2z"/></svg>';
+const STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>';
+const PTS=[[0,92],[10,78],[30,50],[50,66],[70,36],[90,16]];
+function roadHTML(){
+  const cnt=passedOf(me),base=Math.floor(Math.max(0,cnt-1)/25)*25,prog=Math.min(25,cnt-base);
+  const ms=[1,2,3,4,5].map(i=>base+i*5);
+  const nextN=ms.find(n=>n>cnt);
+  const r=rewardDoc(me)||{};const cl=r.claimed||{};
+  const full=Math.floor(prog/5),part=(prog%5)/5;
+  let pp=PTS.slice(0,full+1);if(full<5&&part>0){const a=PTS[full],b=PTS[full+1];pp=pp.concat([[a[0]+(b[0]-a[0])*part,a[1]+(b[1]-a[1])*part]])}
+  const line=p=>p.map(q=>q.join(',')).join(' ');
+  const nodes=ms.map((n,i)=>{const got=cnt>=n,[x,y]=PTS[i+1];
+    return `<button type="button" class="node${got?' got':''}${n===nextN?' next':''}${selN===n?' sel':''}" data-node="${n}" style="left:${x}%;top:${y}%" aria-label="${n}회 보상">${got?STAR:LOCK}<span class="n">${n}회</span>${got&&cl[n]?'<span class="ck">✓</span>':''}</button>`}).join('');
+  let info='';
+  if(selN&&ms.includes(selN)){
+    const t=rewardText(me,selN),got=cnt>=selN;
+    info=`<div class="rinfo">${selN}회 성공 보상${r.by?` · ${esc(r.by)}님이 줘요`:''}<div class="rt">${got||t?esc(t||'아직 안 정해졌어요'):'???'}</div>${got?(cl[selN]?'받기 완료':`<button type="button" data-claim="${selN}">보상 받았어요</button>`):`${selN-cnt}번 더 성공하면 열려요.${t?'':' 친구가 아직 보상을 안 정했어요.'}`}</div>`;
+  }
+  return `<section class="road"><h3>REWARD ROAD</h3><div class="rs">미션 성공 <b>${cnt}</b>회${nextN?` · 다음 보상까지 ${nextN-cnt}회`:''}</div>
+  <div class="track"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line(PTS)}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline points="${line(pp)}" fill="none" stroke="#1fd8c8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${nodes}</div>${info}</section>`;
+}
+function rewardScreen(n,m){
+  const t=rewardText(me,n),r=rewardDoc(me),giver=(r&&r.by)||m.from;
+  sndFan();buzz([100,60,100,60,400]);
+  open(`<div class="res"><div class="big en r">REWARD UNLOCKED</div>
+  <div class="band"><div class="sub">미션 ${n}회 성공 달성</div><div class="rwd">${esc(t||'보상 미정')}</div><div class="sub">${t?`${esc(giver)}님에게 보상을 받으세요`:`${esc(giver)}님이 아직 보상을 안 정했어요. 졸라 보세요`}</div></div>
+  <button type="button" id="ok2">좋아</button></div>`,true);
+  $('#ok2').onclick=()=>{selN=n;close()};
+  push(giver,`REWARD UNLOCKED · ${me} ${n}회 달성`,t?`보상: ${t}. 이제 줄 차례예요!`:`${me}님이 ${n}회를 달성했어요. 보상을 정해 주세요!`,5);
+}
+function fillReward(force){
+  const who=$('#rFor').value.trim();if(!force&&who===rFilled)return;
+  if(document.activeElement&&document.activeElement.id&&document.activeElement.id.startsWith('rI')&&!force)return;
+  rFilled=who;const r=rewardDoc(who);
+  for(const k of ['5','10','15','20','25'])$('#rI'+k).value=(r&&r.items&&r.items[k])||'';
+}
+function rStat(){
+  const who=$('#rFor').value.trim();
+  if(!who){$('#rStat').textContent='';return}
+  const cnt=passedOf(who),r=rewardDoc(who),cl=r&&r.claimed?Object.keys(r.claimed).filter(k=>r.claimed[k]):[];
+  $('#rStat').textContent=`${who}님 현재 미션 성공 ${cnt}회${cl.length?` · 받은 보상: ${cl.map(k=>k+'회').join(', ')}`:''}`;
+}
+
+/* 화면 그리기 */
 const BADGE={new:'NEW',active:'IN PROGRESS',passed:'PASSED',failed:'FAILED',declined:'DECLINED'};
 function card(m,mine){
   const st=BADGE[m.status]?m.status:'new';
   const head=`<div class="top"><div><h3 class="en">${esc(m.title)}</h3><div class="kt">${esc(m.ko)} · ${mine?'의뢰인 '+esc(m.from):'받는 사람 '+esc(m.to)}</div></div>
-   ${st==='active'&&mine?`<div class="rw">$${(+m.reward||0).toLocaleString()}</div>`:`<span class="badge b-${st}">${BADGE[st]}</span>`}</div>
-   <div class="meta">“${esc(m.text)}”${m.due?` · <b>${esc(m.due)}</b>`:''} · ${'★'.repeat(m.stars||1)}</div>`;
+   ${st==='active'&&mine?`<div class="rw" style="color:#d4f4ff">${gemTxt(m)}</div>`:`<span class="badge b-${st}">${BADGE[st]}</span>`}</div>
+   <div class="meta">“${esc(m.text)}”${m.due?` · <b>${esc(m.due)}</b>`:''} · ${'★'.repeat(m.stars||1)}${m.crystal!=null&&!(st==='active'&&mine)?` · ${gemTxt(m)}`:''}</div>`;
   if(mine&&st==='active'){
     const ob=(m.obj||[]).map((o,i)=>`<li><label><input type="checkbox" data-id="${esc(m.id)}" data-o="${i}" ${o.d?'checked':''}><span>${esc(o.t)}</span></label></li>`).join('');
     return `<article class="m">${head}<ul class="obj">${ob}</ul><div class="acts"><button type="button" class="ghost" data-fail="${esc(m.id)}">포기</button><button type="button" class="done" data-pass="${esc(m.id)}">완료</button></div></article>`;
@@ -398,95 +658,148 @@ function card(m,mine){
   return `<article class="m">${head}</article>`;
 }
 function render(){
-  $('#meBtn').textContent=me||'설정';
+  $('#meBtn').textContent=me||'로그인';
   const mine=missions.filter(m=>m.to===me),sent=missions.filter(m=>m.from===me);
   const passed=mine.filter(m=>m.status==='passed');
-  $('#money').textContent='$'+passed.reduce((s,m)=>s+(+m.reward||0),0).toLocaleString();
+  const g=me?gemsOf(me):0;
+  $('#gems').textContent=g.toLocaleString();
   $('#lvl').textContent=1+Math.floor(passed.reduce((s,m)=>s+(m.stars||1)*10,0)/50);
   const act=mine.filter(m=>m.status==='active'||m.status==='new').sort((a,b)=>b.at-a.at);
   const old=mine.filter(m=>!['active','new'].includes(m.status)).sort((a,b)=>(b.endAt||b.at)-(a.endAt||a.at));
   $('#cIn').textContent=act.length?`(${act.length})`:'';
   const so=sent.filter(m=>['new','active'].includes(m.status)).length;$('#cOut').textContent=so?`(${so})`:'';
   $('#heroT').textContent=act.length?'MISSION ACTIVE':'STANDING BY';
-  $('#heroP').textContent=act.length?`진행 중인 미션 ${act.length}개. 해치우고 보상을 챙기세요.`:'친구가 미션을 보내면 폰으로 알림이 오고, 여기서 전화가 울려요.';
-  $('#v-in').innerHTML=(act.length?act.map(m=>card(m,true)).join(''):`<div class="empty">진행 중인 미션이 없어요.<br>친구가 뭘 시킬 때까지 대기.</div>`)
+  $('#heroG').innerHTML=me?`${GEM} ${g.toLocaleString()} · 매일 +${DAILY.toLocaleString()} 충전 (최대 ${CAP.toLocaleString()})`:'';
+  $('#heroP').textContent=act.length?`진행 중인 미션 ${act.length}개. 해치우고 크리스탈을 챙기세요.`:'친구가 미션을 보내면 폰으로 알림이 오고, 여기서 전화가 울려요.';
+  $('#v-in').innerHTML=(me?roadHTML():'')+(act.length?act.map(m=>card(m,true)).join(''):`<div class="empty">진행 중인 미션이 없어요.<br>친구가 뭘 시킬 때까지 대기.</div>`)
     +(old.length?`<div class="sec">지난 미션</div>`+old.slice(0,30).map(m=>card(m,true)).join(''):'');
   const sl=sent.slice().sort((a,b)=>b.at-a.at);
-  $('#v-out').innerHTML=sl.length?sl.slice(0,40).map(m=>card(m,false)).join(''):`<div class="empty">아직 보낸 미션이 없어요.</div>`;
-  const names=[...new Set(missions.flatMap(m=>[m.from,m.to]).filter(n=>n&&n!==me))];
+  $('#outList').innerHTML=sl.length?sl.slice(0,40).map(m=>card(m,false)).join(''):`<div class="empty">아직 보낸 미션이 없어요.</div>`;
+  const names=[...new Set([...members.map(m=>m.name),...missions.flatMap(m=>[m.from,m.to])].filter(n=>n&&n!==me))];
   $('#names').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
   if(!$('#to').value&&names.length)$('#to').value=names[0];
-  $('#myTopic').value=me&&room?topicOf(me):'';
-  $('#invite').value=cfg&&room?APP_URL+'#join='+b64e({c:cfg,r:room}):'';
+  if(!$('#rFor').value&&names.length)$('#rFor').value=names[0];
+  fillReward(false);rStat();drawGem();
+  const tp=me&&room?topicOf(me):'';
+  $('#myTopic').value=tp;$('#ntfyLink').href=tp?'ntfy://ntfy.sh/'+tp:'#';
+  $('#invite').value=room?APP_URL+'#join='+room:'';
   $('#roomV').value=room;
+  $('#acct').textContent=user?`${user.email||'Google 계정'}으로 로그인됨`:'';
   for(const t of ['in','send','out','set']){$('#t-'+t).setAttribute('aria-selected',tab===t);$('#v-'+t).hidden=tab!==t}
 }
 const go=t=>{tab=t;render()};
 for(const t of ['in','send','out','set'])$('#t-'+t).onclick=()=>go(t);
-$('#meBtn').onclick=()=>go('set');
+$('#meBtn').onclick=()=>{if(user)go('set');else loginScreen()};
 $('#alarm').onclick=()=>{if(armed){sndRing();buzz([300,100,300])}else unlock()};
 $('#rename').onclick=renameDlg;
-$('#reset').onclick=()=>{
-  open(`<div class="who-box"><h2 class="ko">설정 초기화</h2><p>이 폰에 저장된 이름, 방 코드, Firebase 설정을 지워요. 미션 기록은 서버에 그대로 남아요.</p>
-  <button class="go" type="button" id="rsY">초기화</button><button class="ghost wide" type="button" id="rsN">취소</button></div>`);
-  $('#rsN').onclick=close;$('#rsY').onclick=()=>{['gm-cfg','gm-room','gm-me','gm-seen'].forEach(LS.del);location.reload()};
+$('#logout').onclick=()=>{
+  open(`<div class="who-box"><h2 class="ko">로그아웃</h2><p>다시 로그인하면 미션 기록과 크리스탈은 그대로예요. 로그아웃해 있는 동안에는 이 폰에서 미션 전화가 울리지 않아요.</p>
+  <button class="go" type="button" id="loY">로그아웃</button><button class="ghost wide" type="button" id="loN">취소</button></div>`);
+  $('#loN').onclick=close;$('#loY').onclick=async()=>{close();await U.signOut(auth)};
 };
-const copy=(id,label)=>{const el=$(id);const v=el.value;const ok=()=>toast(`<b>복사 완료</b>${label}`);
-  try{navigator.clipboard.writeText(v).then(ok,()=>{el.select();document.execCommand('copy');ok()})}catch(e){el.select();document.execCommand('copy');ok()}};
-$('#cpTopic').onclick=()=>copy('#myTopic','ntfy 앱에 붙여 넣으세요.');
-$('#cpInv').onclick=()=>copy('#invite','카톡으로 친구에게 보내세요.');
-$('#testN').onclick=async()=>{const ok=await push(me,'TEST · GTA 미션','알림이 잘 와요. 미션 대기 완료.',5);toast(ok?'<b>보냈어요</b>몇 초 안에 ntfy 알림이 와야 해요.':'<b>전송 실패</b>인터넷 연결을 확인해 주세요.')};
+$('#cpTopic').onclick=()=>copyText($('#myTopic').value,'ntfy 앱에서 + 를 눌러 붙여 넣으세요.');
+$('#cpInv').onclick=()=>copyText($('#invite').value,'카톡으로 친구에게 보내세요.');
+$('#testN').onclick=testPush;
+$('#notifAgain').onclick=notifSteps;
 
 $('#v-in').addEventListener('change',e=>{const c=e.target;if(!c.dataset.id)return;const m=missions.find(x=>x.id===c.dataset.id);if(!m)return;const obj=m.obj.map(o=>({...o}));obj[+c.dataset.o].d=c.checked;patch(m.id,{obj})});
 $('#v-in').addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){const m=missions.find(x=>x.id===o.dataset.open);if(m)introScreen(m);return}
+  const nd=e.target.closest('[data-node]');if(nd){const n=+nd.dataset.node;selN=selN===n?0:n;render();return}
+  const c=e.target.closest('[data-claim]');if(c){const n=c.dataset.claim;const r=rewardDoc(me);
+    F.setDoc(F.doc(db,'rooms',room,'rewards',rid(me)),{for:me,claimed:{[n]:true}},{merge:true}).then(()=>{toast('<b>보상 수령</b>기록했어요.');if(r&&r.by)push(r.by,`보상 전달 완료 · ${me}`,`${me}님이 ${n}회 보상을 받았다고 체크했어요.`,3)},()=>toast('<b>저장 실패</b>Firestore 규칙을 업데이트했는지 확인해 주세요.'));return}
   const p=e.target.closest('[data-pass]'),f=e.target.closest('[data-fail]');if(!p&&!f)return;
   const m=missions.find(x=>x.id===(p||f).dataset[p?'pass':'fail']);if(!m)return;
-  setStatus(m,p?'passed':'failed');resultScreen(m,!!p);
+  setStatus(m,p?'passed':'failed');
+  const cnt=passedOf(me);
+  resultScreen(m,!!p,p&&cnt>0&&cnt%5===0?()=>rewardScreen(cnt,m):null);
 });
+$('#rFor').addEventListener('input',()=>{fillReward(true);rStat()});
+$('#rSave').onclick=async()=>{
+  const who=$('#rFor').value.trim();if(!who){$('#rFor').focus();return}
+  if(who===me){toast('<b>잠깐</b>내 보상은 친구가 정해 줘야 해요.');return}
+  const items={};for(const k of ['5','10','15','20','25'])items[k]=$('#rI'+k).value.trim();
+  try{await F.setDoc(F.doc(db,'rooms',room,'rewards',rid(who)),{for:who,by:me,items,at:Date.now()},{merge:true});toast(`<b>보상 저장</b>${esc(who)}님의 보상 길이 업데이트됐어요.`);push(who,'REWARD ROAD 업데이트',`${me}님이 보상을 정했어요. 5회 보상: ${items['5']||'???'}`,3)}
+  catch(e){toast('<b>저장 실패</b>Firestore 규칙을 설명서대로 업데이트했는지 확인해 주세요.')}
+};
+const sT=$('#sndT');sT.innerHTML=Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+const sndUI=()=>{sT.value=snd.t;$('#sndV').value=snd.v;$('#sndVv').textContent=snd.v+'%';$('#sndR').checked=snd.rep};
+const sndSave=()=>{snd={t:sT.value,v:+$('#sndV').value,rep:$('#sndR').checked};LS.set('gm-snd',snd);sndUI()};
+sT.onchange=()=>{sndSave();unlock();sndRing()};
+$('#sndV').oninput=sndSave;$('#sndV').onchange=()=>{unlock();sndRing()};
+$('#sndR').onchange=sndSave;
+$('#sndP').onclick=()=>{unlock();sndRing();buzz([300,100,300])};
+sndUI();
+
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
-  if(!me||!cfg){setup();return}
+  if(!user||!me){loginScreen();return}
   const to=$('#to').value.trim(),text=$('#text').value.trim();
   if(!to){$('#to').focus();return}if(!text){$('#text').focus();return}
   if(to===me){toast('<b>잠깐</b>나한테는 미션을 보낼 수 없어요.');return}
-  if(!api){toast('<b>연결 안 됨</b>아직 서버에 연결되지 않았어요.');return}
-  const m=build(me,to,text,$('#due').value,diff);
+  if(!members.some(m=>m.name===to)){toast(`<b>없는 이름</b>${esc(to)}님은 아직 이 방에 없어요. 초대 링크를 보내 주세요.`);return}
+  const g=gemsOf(me);if(gAmt>g){toast(`<b>크리스탈 부족</b>지금 ${g.toLocaleString()}개 있어요. 금액을 줄여 주세요.`);return}
+  const m=build(me,to,text,$('#due').value,diff,gAmt);
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const btn=$('#sendBtn');btn.disabled=true;
   try{
-    await api.set(id,m);$('#text').value='';
-    push(to,`NEW MISSION · ${m.title}`,`${me}: "${m.text}"`,5);
+    await F.setDoc(mdoc(id),m);$('#text').value='';
+    push(to,`NEW MISSION · ${m.title}`,`${me}: "${m.text}"${gAmt?` · 보상 크리스탈 ${gAmt.toLocaleString()}`:''}`,5);
     toast(`<b>${esc(m.title)}</b>${esc(to)}님에게 미션을 보냈어요.`);go('out');
   }catch(err){toast('<b>전송 실패</b>Firestore 규칙과 인터넷 연결을 확인해 주세요.')}
   btn.disabled=false;
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('show')&&me&&cfg)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('show')&&!lockOv)close()});
 
-/* Firebase 연결 */
+/* ===== 연결 ===== */
 const net=$('#net');
-let conn=false;
-async function connect(){
-  if(conn||!cfg||!room)return;conn=true;
-  net.hidden=false;net.textContent='연결 중…';
+function stopRoom(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];missions=[];members=[];rewards=[];ready=false}
+async function startRoom(){
+  stopRoom();
+  me=profile.name;room=profile.room;render();
+  net.hidden=false;net.textContent='방에 연결 중…';
+  const mref=F.doc(db,'rooms',room,'members',user.uid);
+  try{
+    const ms=await F.getDocs(F.collection(db,'rooms',room,'missions'));
+    const mine=ms.docs.map(d=>d.data()).filter(m=>m.from===me||m.to===me).map(m=>m.at||Date.now());
+    const cur=await F.getDoc(mref);
+    if(!cur.exists())await F.setDoc(mref,{name:me,email:user.email||'',joinedAt:Math.min(Date.now(),...mine)});
+    else if(cur.data().name!==me)await F.setDoc(mref,{name:me},{merge:true});
+  }catch(e){net.textContent='방에 들어가지 못했어요. Firestore 규칙을 설명서대로 업데이트했는지 확인해 주세요.';return}
+  const err=()=>{net.hidden=false;net.textContent='데이터를 불러오지 못했어요. Firestore 규칙을 확인해 주세요.'};
+  unsubs.push(F.onSnapshot(F.collection(db,'rooms',room,'members'),s=>{members=s.docs.map(d=>({...d.data(),id:d.id}));render()},err));
+  unsubs.push(F.onSnapshot(F.collection(db,'rooms',room,'rewards'),s=>{rewards=s.docs.map(d=>({...d.data(),id:d.id}));rFilled='';render()},()=>{}));
+  unsubs.push(F.onSnapshot(F.collection(db,'rooms',room,'missions'),snap=>{
+    net.hidden=true;
+    missions=snap.docs.map(d=>({...d.data(),id:d.id}));
+    if(!ready){ready=true;if(!seen.size){missions.filter(m=>m.from===me).forEach(m=>seen.add(m.id+m.status));LS.set('gm-seen',[...seen].slice(-400))}
+      render();if(!LS.get('gm-notif',''))notifScreen();else check();return}
+    render();check();
+  },err));
+}
+async function onUser(u){
+  user=u;
+  if(!u){stopRoom();me='';room='';profile=null;render();net.hidden=true;loginScreen();return}
+  if(lockOv)close();
+  net.hidden=false;net.textContent='내 정보 불러오는 중…';
+  try{const s=await F.getDoc(F.doc(db,'users',u.uid));profile=s.exists()?s.data():null}
+  catch(e){net.textContent='내 정보를 불러오지 못했어요. Firestore 규칙을 설명서대로 업데이트했는지 확인해 주세요.';return}
+  net.hidden=true;
+  const inv=LS.get('gm-inv','');
+  if(!profile||!profile.name||!profile.room||(inv&&inv!==profile.room)){profileScreen();return}
+  startRoom();
+}
+(async()=>{
+  render();
+  net.textContent='연결 중…';
   const lt=setTimeout(()=>{net.textContent='서버 연결이 늦어지고 있어요. 인터넷 연결을 확인해 주세요.'},10000);
   try{
-    const A=await import(FB+'firebase-app.js'),F=await import(FB+'firebase-firestore.js');
-    const db=F.getFirestore(A.initializeApp(cfg));
-    const col=F.collection(db,'rooms',room,'missions');
-    api={set:(id,d)=>F.setDoc(F.doc(col,id),d),upd:(id,p)=>F.updateDoc(F.doc(col,id),p)};
-    F.onSnapshot(col,snap=>{
-      clearTimeout(lt);net.hidden=true;
-      missions=snap.docs.map(d=>({...d.data(),id:d.id}));
-      if(!ready){ready=true;if(!seen.size){missions.filter(m=>m.from===me).forEach(m=>seen.add(m.id+m.status));LS.set('gm-seen',[...seen].slice(-400))}}
-      render();check();
-    },err=>{clearTimeout(lt);net.hidden=false;net.textContent='데이터를 불러오지 못했어요. Firestore 규칙을 설명서대로 붙여 넣었는지 확인해 주세요.'});
-  }catch(e){clearTimeout(lt);net.hidden=false;net.textContent='Firebase에 연결하지 못했어요. 설정에서 초기화한 뒤 Firebase 설정을 다시 붙여 넣어 주세요.'}
-}
-
-render();
-if(!me||!cfg||!room)setup();
-connect();
+    const A=await import(FB+'firebase-app.js');F=await import(FB+'firebase-firestore.js');U=await import(FB+'firebase-auth.js');
+    const app=A.initializeApp(CFG);db=F.getFirestore(app);auth=U.getAuth(app);
+    U.getRedirectResult(auth).catch(e=>loginScreen(authMsg(e)));
+    U.onAuthStateChanged(auth,u=>{clearTimeout(lt);onUser(u)});
+  }catch(e){clearTimeout(lt);net.hidden=false;net.textContent='서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'}
+})();
 </script>
 </body>
 </html>
